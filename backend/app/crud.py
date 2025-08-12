@@ -1,0 +1,44 @@
+from sqlalchemy.orm import Session
+from . import models, schemas
+
+def create_recipe(db: Session, recipe: schemas.RecipeCreate):
+    db_recipe = models.Recipe(**recipe.dict())
+    db.add(db_recipe)
+    db.commit()
+    db.refresh(db_recipe)
+    return db_recipe
+
+def get_recipe(db: Session, recipe_id: int):
+    return db.query(models.Recipe).filter(models.Recipe.id == recipe_id).first()
+
+def get_recipes(db: Session, skip: int = 0, limit: int = 10):
+    return db.query(models.Recipe).offset(skip).limit(limit).all()
+
+def update_recipe(db: Session, recipe_id: int, recipe: schemas.RecipeUpdate):
+    db_recipe = db.query(models.Recipe).filter(models.Recipe.id == recipe_id).first()
+    if db_recipe:
+        for key, value in recipe.dict(exclude_unset=True).items():
+            setattr(db_recipe, key, value)
+        db.commit()
+        db.refresh(db_recipe)
+    return db_recipe
+
+def delete_recipe(db: Session, recipe_id: int):
+    db_recipe = db.query(models.Recipe).filter(models.Recipe.id == recipe_id).first()
+    if db_recipe:
+        db.delete(db_recipe)
+        db.commit()
+    return db_recipe
+
+def create_user(db: Session, user: schemas.UserCreate):
+    db_user = models.User(**user.dict())
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+
+def get_user(db: Session, user_id: int):
+    return db.query(models.User).filter(models.User.id == user_id).first()
+
+def get_user_by_email(db: Session, email: str):
+    return db.query(models.User).filter(models.User.email == email).first()
